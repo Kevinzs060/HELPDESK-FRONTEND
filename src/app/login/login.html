@@ -1,0 +1,66 @@
+<div class="login-bg">
+  <!-- Círculos decorativos de fondo -->
+  <div class="login-circle login-circle-1"></div>
+  <div class="login-circle login-circle-2"></div>
+
+  <!-- Tarjeta principal de login -->
+  <mat-card class="login-card animate-fade-up">
+    <!-- Logo / Ícono -->
+    <div class="login-logo">
+      <div class="logo-icon">
+        <mat-icon>support_agent</mat-icon>
+      </div>
+      <h1 class="login-title">HelpDesk Pro</h1>
+      <p class="login-subtitle">Sistema de soporte técnico</p>
+    </div>
+
+    <mat-card-content>
+      <form [formGroup]="form" (ngSubmit)="onLoginSubmit()" novalidate>
+        <!-- Email -->
+        <mat-form-field appearance="outline" class="login-field">
+          <mat-label>Correo electrónico</mat-label>
+          <input matInput type="email" formControlName="email"
+            placeholder="usuario@empresa.com" autocomplete="email" id="login-email">
+          <mat-icon matPrefix>alternate_email</mat-icon>
+          <mat-error *ngIf="form.get('email')?.hasError('required')">El correo es obligatorio</mat-error>
+          <mat-error *ngIf="form.get('email')?.hasError('email')">Ingresa un correo válido</mat-error>
+        </mat-form-field>
+
+        <!-- Contraseña -->
+        <mat-form-field appearance="outline" class="login-field">
+          <mat-label>Contraseña</mat-label>
+          <input matInput [type]="hidePassword ? 'password' : 'text'"
+            formControlName="password" placeholder="••••••••"
+            autocomplete="current-password" id="login-password">
+          <mat-icon matPrefix>lock_outline</mat-icon>
+          <button mat-icon-button matSuffix type="button"
+            (click)="hidePassword = !hidePassword"
+            [matTooltip]="hidePassword ? 'Mostrar contraseña' : 'Ocultar contraseña'">
+            <mat-icon>{{ hidePassword ? 'visibility_off' : 'visibility' }}</mat-icon>
+          </button>
+          <mat-error *ngIf="form.get('password')?.hasError('required')">La contraseña es obligatoria</mat-error>
+        </mat-form-field>
+
+        <!-- Botón submit -->
+        <button mat-raised-button color="primary" type="submit"
+          class="login-btn" [disabled]="isLoading" id="btn-login">
+          <mat-spinner diameter="20" *ngIf="isLoading" class="btn-spinner-white"></mat-spinner>
+          <mat-icon *ngIf="!isLoading">login</mat-icon>
+          {{ isLoading ? 'Ingresando...' : 'Iniciar sesión' }}
+        </button>
+      </form>
+
+      <!-- Enlace a registro -->
+      <div class="login-register">
+        <span class="login-register-text">¿No tienes cuenta?</span>
+        <button mat-button color="primary" type="button"
+          (click)="openRegisterDialog()" id="btn-open-register">
+          Crear cuenta
+        </button>
+      </div>
+    </mat-card-content>
+  </mat-card>
+
+  <!-- Footer -->
+  <p class="login-footer">© 2026 HelpDesk Pro · Todos los derechos reservados</p>
+</div>

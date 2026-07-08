@@ -1,0 +1,18 @@
+import { Injectable } from '@angular/core';
+import { CanActivate, Router } from '@angular/router';
+import { AuthService } from './auth';
+
+@Injectable({ providedIn: 'root' })
+export class AdminGuard implements CanActivate {
+  constructor(private auth: AuthService, private router: Router) {}
+
+  canActivate(): boolean {
+    const user = this.auth.getCurrentUser();
+    if (!user || user.rol?.trim().toLowerCase() !== 'admin') {
+      alert('Acceso denegado. Se requiere rol administrador.');
+      this.router.navigate(['/dashboard']);
+      return false;
+    }
+    return true;
+  }
+}

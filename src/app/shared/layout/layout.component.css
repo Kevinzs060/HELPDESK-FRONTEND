@@ -1,0 +1,156 @@
+.sidenav-container {
+  height: 100vh;
+  width: 100%;
+}
+
+.sidenav {
+  width: 240px;
+  background-color: #1e293b; /* Slate 800 (Fondo elegante oscuro) */
+  color: #f8fafc;
+  display: flex;
+  flex-direction: column;
+  border-right: none;
+  transition: width 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.sidenav.collapsed {
+  width: 70px;
+}
+
+.sidenav-header {
+  height: 64px;
+  display: flex;
+  align-items: center;
+  padding: 0 20px;
+  background-color: #0f172a; /* Slate 900 */
+  gap: 12px;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.brand-icon {
+  color: #3b82f6; /* Azul Material */
+  font-size: 28px;
+  width: 28px;
+  height: 28px;
+}
+
+.brand-name {
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+
+.nav-list {
+  padding-top: 10px;
+}
+
+.nav-list a {
+  color: #94a3b8;
+  margin: 4px 8px;
+  border-radius: 8px;
+  transition: all 0.15s ease;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+}
+
+.nav-list a mat-icon {
+  color: #f8fafc;
+}
+
+.nav-list a:hover {
+  background-color: rgba(255, 255, 255, 0.05);
+  color: #f8fafc;
+}
+
+.nav-list a.active-link {
+  background-color: #3b82f6; /* Color destacado del enlace activo */
+  color: #ffffff;
+}
+
+.spacer {
+  flex: 1 1 auto;
+}
+
+.user-profile-summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px;
+  background-color: #0f172a;
+  border-top: 1px solid #334155;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.user-avatar-sm {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background-color: #334155;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #f8fafc;
+}
+
+.user-details {
+  display: flex;
+  flex-direction: column;
+}
+
+.user-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: #f8fafc;
+}
+
+.user-role {
+  font-size: 11px;
+  color: #94a3b8;
+}
+
+.content-container {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  background-color: #f8fafc; /* Fondo gris claro suave */
+}
+
+.top-toolbar {
+  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+  z-index: 2;
+}
+
+.toolbar-title {
+  margin-left: 8px;
+  font-weight: 600;
+  font-size: 18px;
+}
+
+.toolbar-user-info {
+  margin-right: 16px;
+  font-size: 14px;
+}
+
+.user-name-label {
+  font-weight: 500;
+}
+
+.user-role-label {
+  color: #cbd5e1;
+  margin-left: 4px;
+}
+
+.main-content {
+  flex: 1;
+  overflow-y: auto;
+  padding: 24px;
+}
+
+@media (max-width: 599px) {
+  .hide-mobile {
+    display: none !important;
+  }
+}

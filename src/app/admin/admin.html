@@ -1,0 +1,275 @@
+<!-- ── CONTENIDO ─────────────────────────────────────────────────────────── -->
+<div class="admin-content">
+
+  <!-- ── Estadísticas rápidas ────────────────────────────────────────────── -->
+  <div class="admin-stats">
+    <div class="admin-stat-card">
+      <div class="admin-stat-icon icon-users">
+        <mat-icon>group</mat-icon>
+      </div>
+      <div>
+        <span class="admin-stat-number">{{ totalUsers }}</span>
+        <span class="admin-stat-label">Usuarios</span>
+      </div>
+    </div>
+
+    <div class="admin-stat-card">
+      <div class="admin-stat-icon icon-tickets">
+        <mat-icon>confirmation_number</mat-icon>
+      </div>
+      <div>
+        <span class="admin-stat-number">{{ totalTickets }}</span>
+        <span class="admin-stat-label">Tickets totales</span>
+      </div>
+    </div>
+
+    <div class="admin-stat-card">
+      <div class="admin-stat-icon icon-open">
+        <mat-icon>inbox</mat-icon>
+      </div>
+      <div>
+        <span class="admin-stat-number">{{ abiertoCount }}</span>
+        <span class="admin-stat-label">Tickets abiertos</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Tabs principales ───────────────────────────────────────────────── -->
+  <mat-card class="admin-tabs-card">
+    <mat-tab-group animationDuration="200ms" color="primary">
+
+      <!-- ═══════════════════ TAB USUARIOS ════════════════════════════════ -->
+      <mat-tab>
+        <ng-template mat-tab-label>
+          <mat-icon class="tab-icon">group</mat-icon>
+          Usuarios
+        </ng-template>
+
+        <!-- Toolbar de usuarios -->
+        <div class="tab-toolbar">
+          <div class="tab-toolbar-left">
+            <mat-form-field appearance="outline" class="tab-search">
+              <mat-label>Buscar usuarios...</mat-label>
+              <input matInput (input)="onUserSearch($any($event.target).value)"
+                placeholder="Nombre o correo" id="search-users">
+              <mat-icon matPrefix>search</mat-icon>
+            </mat-form-field>
+          </div>
+          <button mat-raised-button color="primary" (click)="openUserModal()" id="btn-nuevo-usuario">
+            <mat-icon>person_add</mat-icon>
+            Nuevo usuario
+          </button>
+        </div>
+
+        <!-- Loading -->
+        <div class="tab-loading" *ngIf="isLoadingUsers">
+          <mat-progress-spinner mode="indeterminate" diameter="40" color="primary"></mat-progress-spinner>
+        </div>
+
+        <!-- Tabla de usuarios -->
+        <div class="table-container" *ngIf="!isLoadingUsers">
+          <table mat-table [dataSource]="userDataSource" matSort #userSort="matSort"
+            class="admin-table" id="tabla-usuarios">
+
+            <!-- ID -->
+            <ng-container matColumnDef="id">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header>ID</th>
+              <td mat-cell *matCellDef="let u">
+                <span class="table-id">#{{ u.usuarioId }}</span>
+              </td>
+            </ng-container>
+
+            <!-- Nombre -->
+            <ng-container matColumnDef="nombre">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header>Nombre</th>
+              <td mat-cell *matCellDef="let u">
+                <div class="user-cell">
+                  <div class="user-avatar-sm">{{ u.nombre?.charAt(0) || '?' }}</div>
+                  <span class="user-name-cell">{{ u.nombre }}</span>
+                </div>
+              </td>
+            </ng-container>
+
+            <!-- Email -->
+            <ng-container matColumnDef="email">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header>Correo</th>
+              <td mat-cell *matCellDef="let u">
+                <span class="table-email">{{ u.email }}</span>
+              </td>
+            </ng-container>
+
+            <!-- Rol -->
+            <ng-container matColumnDef="rol">
+              <th mat-header-cell *matHeaderCellDef>Rol</th>
+              <td mat-cell *matCellDef="let u">
+                <span class="rol-badge" [ngClass]="rolClass(u.rol)">
+                  <mat-icon class="badge-icon">{{ rolIcon(u.rol) }}</mat-icon>
+                  {{ u.rol }}
+                </span>
+              </td>
+            </ng-container>
+
+            <!-- Acciones -->
+            <ng-container matColumnDef="acciones">
+              <th mat-header-cell *matHeaderCellDef>Acciones</th>
+              <td mat-cell *matCellDef="let u">
+                <div class="action-cell">
+                  <button mat-icon-button color="primary" (click)="openUserModal(u)"
+                    matTooltip="Editar usuario" [id]="'edit-user-' + u.usuarioId">
+                    <mat-icon>edit</mat-icon>
+                  </button>
+                  <button mat-icon-button color="warn" (click)="deleteUser(u)"
+                    matTooltip="Eliminar usuario" [id]="'delete-user-' + u.usuarioId"
+                    [disabled]="u.usuarioId === currentAdmin?.usuarioId">
+                    <mat-icon>delete_outline</mat-icon>
+                  </button>
+                </div>
+              </td>
+            </ng-container>
+
+            <tr mat-header-row *matHeaderRowDef="usersColumns; sticky: true"></tr>
+            <tr mat-row *matRowDef="let row; columns: usersColumns;" class="table-row"></tr>
+
+            <tr class="mat-row" *matNoDataRow>
+              <td class="mat-cell empty-row" [attr.colspan]="usersColumns.length">
+                <mat-icon>search_off</mat-icon> No se encontraron usuarios
+              </td>
+            </tr>
+          </table>
+
+          <mat-paginator #userPaginator [pageSizeOptions]="[10, 25, 50]" showFirstLastButtons
+            class="table-paginator"></mat-paginator>
+        </div>
+      </mat-tab>
+
+      <!-- ═══════════════════ TAB TICKETS ═════════════════════════════════ -->
+      <mat-tab>
+        <ng-template mat-tab-label>
+          <mat-icon class="tab-icon">confirmation_number</mat-icon>
+          Tickets
+        </ng-template>
+
+        <!-- Toolbar de tickets -->
+        <div class="tab-toolbar">
+          <div class="tab-toolbar-left">
+            <mat-form-field appearance="outline" class="tab-search">
+              <mat-label>Buscar tickets...</mat-label>
+              <input matInput (input)="onTicketSearch($any($event.target).value)"
+                placeholder="Título o cliente" id="search-tickets">
+              <mat-icon matPrefix>search</mat-icon>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="status-filter">
+              <mat-label>Estado</mat-label>
+              <mat-select [(ngModel)]="ticketStatusFilter" (selectionChange)="onStatusFilterChange()"
+                id="ticket-status-filter">
+                <mat-option value="all">Todos</mat-option>
+                <mat-option value="abierto">Abiertos</mat-option>
+                <mat-option value="en-proceso">En Proceso</mat-option>
+                <mat-option value="resuelto">Resueltos</mat-option>
+                <mat-option value="cerrado">Cerrados</mat-option>
+              </mat-select>
+            </mat-form-field>
+          </div>
+
+          <div class="ticket-counter">
+            <mat-icon>bar_chart</mat-icon>
+            {{ ticketDataSource.filteredData.length }} tickets
+          </div>
+        </div>
+
+        <!-- Loading -->
+        <div class="tab-loading" *ngIf="isLoadingTickets">
+          <mat-progress-spinner mode="indeterminate" diameter="40" color="primary"></mat-progress-spinner>
+        </div>
+
+        <!-- Tabla de tickets -->
+        <div class="table-container" *ngIf="!isLoadingTickets">
+          <table mat-table [dataSource]="ticketDataSource" matSort #ticketSort="matSort"
+            class="admin-table" id="tabla-tickets">
+
+            <!-- ID -->
+            <ng-container matColumnDef="id">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header>ID</th>
+              <td mat-cell *matCellDef="let t">
+                <span class="table-id">#{{ t.ticketId }}</span>
+              </td>
+            </ng-container>
+
+            <!-- Título -->
+            <ng-container matColumnDef="titulo">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header>Título</th>
+              <td mat-cell *matCellDef="let t">
+                <span class="ticket-titulo-cell">{{ t.titulo }}</span>
+              </td>
+            </ng-container>
+
+            <!-- Cliente -->
+            <ng-container matColumnDef="cliente">
+              <th mat-header-cell *matHeaderCellDef>Cliente</th>
+              <td mat-cell *matCellDef="let t">{{ t.cliente?.nombre || '—' }}</td>
+            </ng-container>
+
+            <!-- Prioridad -->
+            <ng-container matColumnDef="prioridad">
+              <th mat-header-cell *matHeaderCellDef>Prioridad</th>
+              <td mat-cell *matCellDef="let t">
+                <span class="ticket-badge" [ngClass]="badgePrioridadClass(t.prioridad?.nombre)">
+                  {{ t.prioridad?.nombre || '—' }}
+                </span>
+              </td>
+            </ng-container>
+
+            <!-- Estado -->
+            <ng-container matColumnDef="estado">
+              <th mat-header-cell *matHeaderCellDef>Estado</th>
+              <td mat-cell *matCellDef="let t">
+                <span class="ticket-badge" [ngClass]="badgeEstadoClass(t.estado?.nombre)">
+                  {{ t.estado?.nombre || '—' }}
+                </span>
+              </td>
+            </ng-container>
+
+            <!-- Fecha -->
+            <ng-container matColumnDef="fecha">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header>Fecha</th>
+              <td mat-cell *matCellDef="let t">
+                <span class="fecha-cell">{{ formatFecha(t.fechaCreacion) }}</span>
+              </td>
+            </ng-container>
+
+            <!-- Acciones -->
+            <ng-container matColumnDef="acciones">
+              <th mat-header-cell *matHeaderCellDef>Acciones</th>
+              <td mat-cell *matCellDef="let t">
+                <div class="action-cell">
+                  <button mat-icon-button color="warn" (click)="deleteTicket(t)"
+                    matTooltip="Eliminar ticket" [id]="'delete-ticket-' + t.ticketId">
+                    <mat-icon>delete_outline</mat-icon>
+                  </button>
+                </div>
+              </td>
+            </ng-container>
+
+            <tr mat-header-row *matHeaderRowDef="ticketColumns; sticky: true"></tr>
+            <tr mat-row *matRowDef="let row; columns: ticketColumns;" class="table-row"></tr>
+
+            <tr class="mat-row" *matNoDataRow>
+              <td class="mat-cell empty-row" [attr.colspan]="ticketColumns.length">
+                <mat-icon>search_off</mat-icon> No se encontraron tickets
+              </td>
+            </tr>
+          </table>
+
+          <mat-paginator #ticketPaginator [pageSizeOptions]="[10, 25, 50, 100]" showFirstLastButtons
+            class="table-paginator"></mat-paginator>
+        </div>
+      </mat-tab>
+
+    </mat-tab-group>
+  </mat-card>
+
+  <footer class="admin-footer">
+    <p>© 2026 HelpDesk Pro · Panel de administración</p>
+  </footer>
+</div>

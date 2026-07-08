@@ -1,0 +1,227 @@
+<!-- ── CONTENIDO PRINCIPAL ───────────────────────────────────────────────── -->
+<div class="dashboard-content">
+
+  <!-- ── Header de sección ──────────────────────────────────────────────── -->
+  <div class="section-header">
+    <div>
+      <h1 class="section-title">Tickets de Soporte</h1>
+      <p class="section-subtitle">Gestiona y da seguimiento a tus solicitudes de soporte</p>
+    </div>
+    <div class="header-actions">
+      <button mat-stroked-button (click)="abrirProfile()" id="btn-profile" class="profile-btn">
+        <mat-icon>person</mat-icon>
+        Mi Perfil
+      </button>
+      <button mat-raised-button color="primary" *ngIf="rol !== 'agente'"
+        (click)="abrirModalNuevoTicket()" id="btn-nuevo-ticket" class="new-ticket-btn">
+        <mat-icon>add</mat-icon>
+        Nuevo Ticket
+      </button>
+    </div>
+  </div>
+
+  <!-- ── Tarjetas de estadísticas ────────────────────────────────────────── -->
+  <div class="stats-row">
+    <div class="stat-card" (click)="filtrarPorEstado(null)"
+      [class.stat-active]="filtroEstado === null">
+      <div class="stat-icon stat-icon-total">
+        <mat-icon>confirmation_number</mat-icon>
+      </div>
+      <div class="stat-data">
+        <span class="stat-number">{{ totalCount }}</span>
+        <span class="stat-label">Total</span>
+      </div>
+    </div>
+
+    <div class="stat-card" (click)="filtrarPorEstado('Abierto')"
+      [class.stat-active]="filtroEstado === 'Abierto'">
+      <div class="stat-icon stat-icon-abierto">
+        <mat-icon>inbox</mat-icon>
+      </div>
+      <div class="stat-data">
+        <span class="stat-number stat-abierto">{{ abiertoCount }}</span>
+        <span class="stat-label">Abiertos</span>
+      </div>
+    </div>
+
+    <div class="stat-card" (click)="filtrarPorEstado('En Proceso')"
+      [class.stat-active]="filtroEstado === 'En Proceso'">
+      <div class="stat-icon stat-icon-proceso">
+        <mat-icon>autorenew</mat-icon>
+      </div>
+      <div class="stat-data">
+        <span class="stat-number stat-proceso">{{ procesoCount }}</span>
+        <span class="stat-label">En Proceso</span>
+      </div>
+    </div>
+
+    <div class="stat-card" (click)="filtrarPorEstado('Resuelto')"
+      [class.stat-active]="filtroEstado === 'Resuelto'">
+      <div class="stat-icon stat-icon-resuelto">
+        <mat-icon>check_circle</mat-icon>
+      </div>
+      <div class="stat-data">
+        <span class="stat-number stat-resuelto">{{ resueltoCount }}</span>
+        <span class="stat-label">Resueltos</span>
+      </div>
+    </div>
+
+    <div class="stat-card" (click)="filtrarPorEstado('Cerrado')"
+      [class.stat-active]="filtroEstado === 'Cerrado'">
+      <div class="stat-icon stat-icon-cerrado">
+        <mat-icon>lock</mat-icon>
+      </div>
+      <div class="stat-data">
+        <span class="stat-number stat-cerrado">{{ cerradoCount }}</span>
+        <span class="stat-label">Cerrados</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Filtros ─────────────────────────────────────────────────────────── -->
+  <mat-card class="filters-card">
+    <div class="filters-row">
+      <!-- Chips de estado -->
+      <div class="filter-chips">
+        <button mat-stroked-button class="filter-chip"
+          [class.filter-chip-active]="filtroEstado === null"
+          (click)="filtrarPorEstado(null)" id="filter-todos">
+          <mat-icon>all_inclusive</mat-icon> Todos
+        </button>
+        <button mat-stroked-button class="filter-chip filter-chip-abierto"
+          [class.filter-chip-active]="filtroEstado === 'Abierto'"
+          (click)="filtrarPorEstado('Abierto')" id="filter-abierto">
+          <mat-icon>inbox</mat-icon> Abiertos
+        </button>
+        <button mat-stroked-button class="filter-chip filter-chip-proceso"
+          [class.filter-chip-active]="filtroEstado === 'En Proceso'"
+          (click)="filtrarPorEstado('En Proceso')" id="filter-proceso">
+          <mat-icon>autorenew</mat-icon> En Proceso
+        </button>
+        <button mat-stroked-button class="filter-chip filter-chip-resuelto"
+          [class.filter-chip-active]="filtroEstado === 'Resuelto'"
+          (click)="filtrarPorEstado('Resuelto')" id="filter-resuelto">
+          <mat-icon>check_circle</mat-icon> Resueltos
+        </button>
+        <button mat-stroked-button class="filter-chip filter-chip-cerrado"
+          [class.filter-chip-active]="filtroEstado === 'Cerrado'"
+          (click)="filtrarPorEstado('Cerrado')" id="filter-cerrado">
+          <mat-icon>lock</mat-icon> Cerrados
+        </button>
+      </div>
+
+      <!-- Búsqueda -->
+      <mat-form-field appearance="outline" class="search-field">
+        <mat-label>Buscar tickets...</mat-label>
+        <input matInput [(ngModel)]="searchText" (input)="onSearchChange()"
+          placeholder="Título o cliente" id="search-tickets">
+        <mat-icon matPrefix>search</mat-icon>
+        <button mat-icon-button matSuffix *ngIf="searchText" (click)="searchText=''; applyFilters()">
+          <mat-icon>close</mat-icon>
+        </button>
+      </mat-form-field>
+    </div>
+
+    <!-- Resultado del filtro -->
+    <div class="filter-result" *ngIf="filtroEstado || searchText">
+      <mat-icon>filter_list</mat-icon>
+      Mostrando {{ filteredTickets.length }} de {{ totalCount }} tickets
+      <button mat-button color="primary" (click)="filtroEstado=null; searchText=''; applyFilters()">
+        Limpiar filtros
+      </button>
+    </div>
+  </mat-card>
+
+  <!-- ── Indicador de carga ───────────────────────────────────────────────── -->
+  <div class="loading-container" *ngIf="isLoadingTickets">
+    <mat-progress-spinner mode="indeterminate" diameter="48" color="primary"></mat-progress-spinner>
+    <p>Cargando tickets...</p>
+  </div>
+
+  <!-- ── Grid de tickets ─────────────────────────────────────────────────── -->
+  <div class="tickets-grid animate-fade-in" *ngIf="!isLoadingTickets">
+    <!-- Estado vacío -->
+    <div class="empty-state" *ngIf="pagedTickets.length === 0">
+      <mat-icon class="empty-icon">inbox</mat-icon>
+      <h3>No hay tickets</h3>
+      <p>{{ filtroEstado || searchText ? 'No se encontraron tickets con estos filtros.' : 'Aún no tienes tickets de soporte.' }}</p>
+      <button mat-raised-button color="primary" *ngIf="rol !== 'agente' && !filtroEstado && !searchText"
+        (click)="abrirModalNuevoTicket()">
+        <mat-icon>add</mat-icon> Crear primer ticket
+      </button>
+    </div>
+
+    <!-- Tarjetas de tickets -->
+    <mat-card class="ticket-card animate-slide-right"
+      *ngFor="let ticket of pagedTickets; let i = index"
+      [class]="'ticket-card ' + priorityClass(ticket.prioridad?.nombre)"
+      [class.ticket-closed]="ticket.estado?.nombre === 'Cerrado'"
+      (click)="abrirDetalleTicket(ticket)"
+      [style.animation-delay]="(i * 50) + 'ms'"
+      [matTooltip]="ticket.estado?.nombre === 'Cerrado' ? 'Este ticket está cerrado' : 'Click para ver detalles'"
+      matTooltipPosition="above">
+
+      <mat-card-content class="ticket-card-content">
+        <!-- Header del ticket -->
+        <div class="ticket-header">
+          <div class="ticket-id-badge">#{{ ticket.ticketId }}</div>
+          <div class="ticket-badges">
+            <span class="ticket-badge" [ngClass]="badgeEstadoClass(ticket.estado?.nombre)">
+              <mat-icon class="badge-icon">{{ iconEstado(ticket.estado?.nombre) }}</mat-icon>
+              {{ ticket.estado?.nombre || 'Sin estado' }}
+            </span>
+          </div>
+        </div>
+
+        <!-- Título -->
+        <h3 class="ticket-title"
+          [class.line-through]="ticket.estado?.nombre === 'Cerrado'">
+          {{ ticket.titulo }}
+        </h3>
+
+        <!-- Cliente -->
+        <p class="ticket-client">
+          <mat-icon>person_outline</mat-icon>
+          {{ ticket.cliente?.nombre || 'Sin cliente' }}
+        </p>
+
+        <!-- Descripción truncada -->
+        <p class="ticket-desc truncate-2">
+          {{ ticket.descripcionInicial || 'Sin descripción.' }}
+        </p>
+
+        <!-- Footer del ticket -->
+        <div class="ticket-footer">
+          <span class="ticket-badge" [ngClass]="badgePrioridadClass(ticket.prioridad?.nombre)">
+            <mat-icon class="badge-icon">flag</mat-icon>
+            {{ ticket.prioridad?.nombre || '—' }}
+          </span>
+          <span class="ticket-date">
+            <mat-icon>schedule</mat-icon>
+            {{ formatFecha(ticket.fechaCreacion) }}
+          </span>
+        </div>
+
+        <!-- Cerrado overlay -->
+        <div class="closed-overlay" *ngIf="ticket.estado?.nombre === 'Cerrado'">
+          <mat-icon>lock</mat-icon> No editable
+        </div>
+      </mat-card-content>
+    </mat-card>
+  </div>
+
+  <!-- ── Paginador ────────────────────────────────────────────────────────── -->
+  <mat-paginator
+    *ngIf="filteredTickets.length > pageSize"
+    [length]="filteredTickets.length"
+    [pageSize]="pageSize"
+    [pageSizeOptions]="[6, 9, 12, 24]"
+    showFirstLastButtons
+    class="tickets-paginator">
+  </mat-paginator>
+
+  <!-- Footer -->
+  <footer class="dashboard-footer">
+    <p>© 2026 HelpDesk Pro · Sistema de soporte técnico</p>
+  </footer>
+</div>

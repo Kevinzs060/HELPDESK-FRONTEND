@@ -1,0 +1,72 @@
+<mat-sidenav-container class="sidenav-container">
+  <!-- Sidenav -->
+  <mat-sidenav #sidenav class="sidenav"
+    [mode]="(isHandset$ | async) ? 'over' : 'side'"
+    [opened]="!(isHandset$ | async)"
+    [class.collapsed]="isCollapsed">
+    
+    <!-- Branding Header -->
+    <div class="sidenav-header">
+      <mat-icon class="brand-icon">support_agent</mat-icon>
+      <span class="brand-name" *ngIf="!isCollapsed">HelpDesk Pro</span>
+    </div>
+
+    <!-- Menú de Enlaces -->
+    <mat-nav-list class="nav-list">
+      <a mat-list-item routerLink="/dashboard" routerLinkActive="active-link"
+        [matTooltip]="isCollapsed ? 'Dashboard' : ''" matTooltipPosition="right">
+        <mat-icon matListItemIcon>dashboard</mat-icon>
+        <span *ngIf="!isCollapsed">Tickets</span>
+      </a>
+
+      <!-- Visible solo para administradores -->
+      <a mat-list-item *ngIf="rol === 'admin'" routerLink="/admin" routerLinkActive="active-link"
+        [matTooltip]="isCollapsed ? 'Administración' : ''" matTooltipPosition="right">
+        <mat-icon matListItemIcon>admin_panel_settings</mat-icon>
+        <span *ngIf="!isCollapsed">Administración</span>
+      </a>
+    </mat-nav-list>
+
+    <span class="spacer"></span>
+
+    <!-- Perfil del usuario abajo -->
+    <div class="user-profile-summary" *ngIf="!isCollapsed">
+      <div class="user-avatar-sm">
+        <mat-icon>{{ getRolIcon() }}</mat-icon>
+      </div>
+      <div class="user-details">
+        <span class="user-name">{{ currentUser?.nombre }}</span>
+        <span class="user-role">{{ getRolLabel() }}</span>
+      </div>
+    </div>
+  </mat-sidenav>
+
+  <!-- Contenedor del contenido -->
+  <mat-sidenav-content class="content-container">
+    <!-- Toolbar superior unificado -->
+    <mat-toolbar color="primary" class="top-toolbar">
+      <button mat-icon-button (click)="toggleSidenav()" matTooltip="Menú de navegación">
+        <mat-icon>menu</mat-icon>
+      </button>
+      <span class="toolbar-title">HelpDesk Pro</span>
+      
+      <span class="spacer"></span>
+
+      <!-- Detalle rápido del usuario en Toolbar -->
+      <div class="toolbar-user-info hide-mobile">
+        <span class="user-name-label">{{ currentUser?.nombre }}</span>
+        <span class="user-role-label">({{ getRolLabel() }})</span>
+      </div>
+
+      <!-- Cerrar Sesión -->
+      <button mat-icon-button (click)="logout()" matTooltip="Cerrar sesión" id="btn-layout-logout">
+        <mat-icon>logout</mat-icon>
+      </button>
+    </mat-toolbar>
+
+    <!-- Área de renderizado del componente hijo -->
+    <main class="main-content">
+      <router-outlet></router-outlet>
+    </main>
+  </mat-sidenav-content>
+</mat-sidenav-container>
